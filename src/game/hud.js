@@ -15,7 +15,7 @@ const css = `
   #de-win p { margin: 0 0 10px; }
 `;
 
-export const BUILD = 'build 9';
+export const BUILD = 'build 10';
 
 export function createHud({ levels, isOpen, onPick, onRestart }) {
   const style = document.createElement('style');

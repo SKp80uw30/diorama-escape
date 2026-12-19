@@ -94,6 +94,7 @@ await edit('src/game/registry.js', (s) => {
   return s.replace(/(export const LEVELS = \[[\s\S]*?)\n\];/, `$1\n  ${id},\n];`);
 });
 await edit('test/puzzle.test.mjs', (s) => {
+  if (s.includes('LEVELS.filter')) return s; // the test already checks every registered level
   must(s, '\nconst LEVEL_PUZZLES = {', 'puzzle.test.mjs');
   s = s.replace('\nconst LEVEL_PUZZLES = {', `import ${id} from '../src/levels/${id}/puzzle.js';\n\nconst LEVEL_PUZZLES = {`).replace(/\n\nimport /, '\nimport ');
   return s.replace(/(const LEVEL_PUZZLES = \{[^}]*?) \};/, `$1, ${id} };`);

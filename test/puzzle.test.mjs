@@ -136,3 +136,36 @@ test('concert: wins only when all five are inside', () => {
   assert.ok(!four.won && four.counters.inside === 4);
   assert.ok(play(concert, COLORS.map((c) => [`fan-${c}`, `ticket-${c}`])).won);
 });
+
+import construction from '../src/levels/construction/puzzle.js';
+import elevator, { CODE as LIFT_CODE } from '../src/levels/elevator/puzzle.js';
+
+test('construction: the mixer needs power, and the crane needs both the floor and the bolt', () => {
+  let s = createState(construction);
+  const r = applyEvent(construction, s, enter('chute', 'bucket'));
+  assert.ok(r.accepted && !r.state.flags.filled, 'an unpowered mixer only gives a hint');
+  assert.equal(applyEvent(construction, s, enter('gate', 'wrench')).accepted, false);
+  s = play(construction, [['generator', 'battery'], ['chute', 'bucket'], ['formwork', 'concrete']]);
+  assert.ok(s.flags.floorDone && !s.flags.keyDropped, 'the floor alone does not bring the key');
+  s = play(construction, [['craneBolt', 'wrench']]);
+  assert.ok(s.flags.craneFixed && !s.flags.keyDropped, 'the bolt alone does not bring the key');
+  s = play(construction, [['craneBolt', 'wrench'], ['generator', 'battery'], ['chute', 'bucket'], ['formwork', 'concrete']]);
+  assert.ok(s.flags.keyDropped && !s.won);
+  assert.ok(applyEvent(construction, s, enter('gate', 'key')).state.won);
+});
+
+test('elevator: the right order frees the panel; a wrong button resets; a repeat press is harmless', () => {
+  const press = (s, color) => applyEvent(elevator, s, enter(`btn-${color}`, 'mallet')).state;
+  let s = LIFT_CODE.reduce(press, createState(elevator));
+  assert.ok(s.flags.s3, 'the code in order works');
+  s = press(press(createState(elevator), LIFT_CODE[0]), LIFT_CODE[0]);
+  assert.ok(s.flags.s1, 'pressing the first button twice keeps the progress');
+  s = press(press(createState(elevator), LIFT_CODE[0]), 'yellow');
+  assert.ok(!s.flags.s1, 'a wrong button resets');
+  s = [...LIFT_CODE].reverse().reduce(press, createState(elevator));
+  assert.ok(!s.flags.s3, 'the right buttons in the wrong order do nothing');
+  assert.equal(applyEvent(elevator, createState(elevator), enter('override', 'key')).accepted, true, 'the keyswitch takes the key');
+  s = LIFT_CODE.reduce(press, createState(elevator));
+  s = applyEvent(elevator, s, enter('floor', 'panel')).state;
+  assert.ok(s.flags.panelOff && !s.won);
+});

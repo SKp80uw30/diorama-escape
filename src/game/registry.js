@@ -19,6 +19,8 @@ import underwater from '../levels/underwater/level.js';
 import clouds from '../levels/clouds/level.js';
 import skyscraper from '../levels/skyscraper/level.js';
 import balloons from '../levels/balloons/level.js';
+import construction from '../levels/construction/level.js';
+import elevator from '../levels/elevator/level.js';
 
 export const LEVELS = [
   tennis,
@@ -32,6 +34,8 @@ export const LEVELS = [
   clouds,
   skyscraper,
   balloons,
+  construction,
+  elevator,
 ];
 
 /**

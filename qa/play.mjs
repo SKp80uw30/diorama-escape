@@ -364,6 +364,54 @@ try {
   await adv(5);
   check((await dancing()) === 5, 'concert: all five fans are dancing');
   await finish('concert');
+
+  // --- 12. Construction Site (opened from the Worlds list) -------------------------------------
+  await page.evaluate(() => { window.__diorama.load('construction'); });
+  await adv(1);
+  await shot('construction-start');
+  check((await levelId()) === 'construction', 'construction: loads from the level list');
+  await put('battery', 'generator');
+  check(!(await state()).flags.power, 'construction: the battery cannot be grabbed through the portable toilet');
+  await hero();
+  await put('bucket', 'chute');
+  check(!(await state()).flags.filled && (await items('bucket')).length === 1, 'construction: an unpowered mixer does not fill the bucket');
+  await hero();
+  await lookFrom(225);
+  await put('battery', 'generator');
+  check((await state()).flags.power, 'construction: from behind, the battery goes in the generator');
+  await hero();
+  await put('bucket', 'chute');
+  check((await state()).flags.filled && (await items('concrete')).length === 1, 'construction: the powered mixer fills the bucket with concrete');
+  await put('concrete', 'formwork');
+  check((await state()).flags.floorDone && !(await state()).flags.keyDropped, 'construction: the floor is finished, but the crane is still broken');
+  await put('wrench', 'craneBolt');
+  check((await state()).flags.keyDropped, 'construction: the wrench fixes the crane and it lowers the key');
+  await adv(7);
+  await shot('construction-key-lowered');
+  const key = await items('key');
+  check(key.length === 1 && key[0][1] > 1.8, `construction: the key landed on the upper floor (${key[0]?.map((n) => n.toFixed(1))})`);
+  await put('key', 'gate');
+  check((await state()).won, 'construction: the key opens the site gate');
+  await finish('construction');
+
+  // --- 13. Elevator Escape -------------------------------------------------------------------------
+  await page.evaluate(() => { window.__diorama.load('elevator'); });
+  await adv(1);
+  await shot('elevator-start');
+  check((await items('panel')).length === 0, 'elevator: the panel is screwed shut at the start');
+  const press = async (color) => { await put('mallet', `btn-${color}`); await hero(); };
+  await press('green');
+  check((await state()).flags.s1, 'elevator: the first colour on the note counts');
+  await press('yellow');
+  check(!(await state()).flags.s1, 'elevator: a wrong button buzzes and resets the code');
+  await press('green'); await press('red'); await press('blue');
+  check((await state()).flags.s3 && (await items('panel')).length === 1, 'elevator: the code in order frees the panel');
+  await shot('elevator-panel-loose');
+  await put('panel', 'floor');
+  check((await state()).flags.panelOff && (await items('key')).length === 1, 'elevator: the panel on the floor shows the override key');
+  await put('key', 'override');
+  check((await state()).won, 'elevator: the override key opens the doors');
+  await finish('elevator');
   check(errors.length === 0, `no console errors ${errors.join(' | ')}`);
 
   // real touch gestures (through the browser's touch input) on a phone-sized page
@@ -398,7 +446,7 @@ try {
   }
 
   // phone portrait framing of every level (a new page has no saved progress, so unlock them first)
-  for (const id of ['tennis', 'museum', 'jungle', 'pirate', 'party', 'dino', 'concert', 'underwater', 'clouds', 'skyscraper', 'balloons']) {
+  for (const id of ['tennis', 'museum', 'jungle', 'pirate', 'party', 'dino', 'concert', 'underwater', 'clouds', 'skyscraper', 'balloons', 'construction', 'elevator']) {
     const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await phone.addInitScript(() => localStorage.setItem('diorama-escape:v1', JSON.stringify({ unlocked: ['tennis', 'museum', 'jungle', 'pirate', 'party', 'dino', 'concert'], solved: [] })));
     await phone.goto(`http://127.0.0.1:${PORT}/?level=${id}`, { waitUntil: 'commit' });

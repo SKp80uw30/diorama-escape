@@ -13,7 +13,7 @@
  * Taps on switches arrive as { on:'tap', target:'wheel' }.
  *
  * when: { flag, not, gte:[counter, n] }  (all must hold; flag/not may be arrays)
- * do:   ['set', flag] | ['inc', counter] | ['fx', name, payload?] | ['say', text] | ['win']
+ * do:   ['set', flag] | ['clear', flag] | ['inc', counter] | ['fx', name, payload?] | ['say', text] | ['win']
  */
 const RESERVED = new Set(['on', 'when', 'do']);
 
@@ -45,6 +45,7 @@ function matches(rule, event) {
 function run(actions, s, effects) {
   for (const [op, a, b] of actions) {
     if (op === 'set') s.flags[a] = true;
+    else if (op === 'clear') delete s.flags[a];
     else if (op === 'inc') s.counters[a] = (s.counters[a] || 0) + 1;
     else if (op === 'fx') effects.push({ name: a, payload: b });
     else if (op === 'say') effects.push({ name: 'say', payload: a });

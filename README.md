@@ -62,6 +62,8 @@ For now every level can be picked from the **Worlds** menu (or with `?level=<id>
 9. **Cloud Castles**: drop a pebble in the bell tower to wake the sleepy cloud, then set the red, yellow and blue crystals on their pedestals. Drop something into the gaps between islands and it falls away.
 10. **The Skyscraper**: paper from behind the filing cabinet, ink from behind the AC unit, the printer prints a keycard, the keycard opens the cage, the rocket goes in the launcher: fireworks.
 11. **Hot Air Balloons**: move three sandbags to the ballast pile, put the gas canister (behind the shed) in the basket, and once the balloon inflates pull up the tether stake and stow it in the basket.
+12. **Construction Site**: two open concrete floors, a tower crane and tools lying around. Power the generator with the battery from behind the portable toilet, fill the bucket at the cement mixer, pour the concrete into the hole in the upper floor, and fix the crane's base with the wrench from upstairs. With the floor finished and the crane fixed, it lowers the gate key.
+13. **Elevator Escape**: a stuck lift. Press the coloured buttons in the order on the note by dropping the rubber mallet on them (a wrong one buzzes and resets), lift the loosened panel out of the back wall, and turn the override key behind it to open the doors.
 
 ## Credits
 
