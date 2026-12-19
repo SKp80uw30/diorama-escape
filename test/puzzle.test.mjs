@@ -168,4 +168,5 @@ test('elevator: the right order frees the panel; a wrong button resets; a repeat
   s = LIFT_CODE.reduce(press, createState(elevator));
   s = applyEvent(elevator, s, enter('floor', 'panel')).state;
   assert.ok(s.flags.panelOff && !s.won);
+  assert.equal(applyEvent(elevator, s, enter('floor', 'panel')).accepted, false, 'a panel bouncing on the floor gives only one key');
 });

@@ -32,7 +32,7 @@ export default {
       on: 'enter', zone: `btn-${color}`, tag: 'mallet', when: { not: step(CODE.length - 1) },
       do: [['clear', 's1'], ['clear', 's2'], ['fx', 'buzz', color], ['fx', 'hint', 'BZZZT! Wrong button. The sequence resets.']],
     })),
-    { on: 'enter', zone: 'floor', tag: 'panel',
+    { on: 'enter', zone: 'floor', tag: 'panel', when: { not: 'panelOff' },   // once, even if it bounces
       do: [['set', 'panelOff'], ['fx', 'panelOff'], ['fx', 'hint', 'Behind the panel: a key marked OVERRIDE.']] },
     { on: 'enter', zone: 'override', tag: 'key', do: [['fx', 'consume'], ['fx', 'openDoors'], ['win']] },
   ],
