@@ -120,7 +120,8 @@ export function build(ctx) {
   // pose: the jib's heading (radians about y), trolley distance along the jib, cable length
   const START = { yaw: -Math.PI / 2, reach: 4.2, drop: 1.4 };              // jib points at the front-left of the lot
   const target = new THREE.Vector3(-3.8, 0, -2.0);                           // over the upper floor, beside the hole
-  const END = { yaw: -Math.atan2(target.z - CRANE.z, target.x - CRANE.x), reach: Math.hypot(target.x - CRANE.x, target.z - CRANE.z), drop: CRANE.top - DECK - 0.4 };
+  // lower until the hanging key is just above the floor (it is let go there, so it lands on the slab, never inside it)
+  const END = { yaw: -Math.atan2(target.z - CRANE.z, target.x - CRANE.x), reach: Math.hypot(target.x - CRANE.x, target.z - CRANE.z), drop: CRANE.top - DECK - 1.1 };
   const pose = { ...START };
   function applyPose() {
     head.rotation.y = pose.yaw;

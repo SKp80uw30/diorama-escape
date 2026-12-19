@@ -2,8 +2,8 @@
  * Elevator Escape: a freight lift car, cut away at the front and right.
  *   left wall (-x)   four coloured buttons ('btn-<colour>' zones) and the note
  *                    with the code; a row of lamps shows progress
- *   back wall (-z)   the doors, the override keyswitch ('override' zone) to the
- *                    right of them, and a screwed-on panel to the left
+ *   back wall (-z)   the doors, then to their right the override keyswitch
+ *                    ('override' zone) and a screwed-on service panel
  *   floor            'floor' zone: a removed panel dropped here reveals the key
  *   rubber mallet    on the floor, used to press the buttons
  */
@@ -19,8 +19,8 @@ const HX = 3.8, HZ = 3.0, WALL = 3.6, T = 0.5;      // car half-size, wall heigh
 const BACK = -HZ + T;                                // inner face of the back wall
 const LEFT = -HX + 0.2;                              // inner face of the left wall
 const DOOR = { x0: -1.1, x1: 1.1, h: 2.6 };
-const HOLE = { x0: -3.1, x1: -2.1, y0: 0.7, y1: 1.7 };  // the loose panel's opening
-const KEYSWITCH = { x: 2.3, y: 1.35 };
+const HOLE = { x0: 2.5, x1: 3.5, y0: 0.7, y1: 1.7 };    // the loose panel's opening (right of the doors, in the light)
+const KEYSWITCH = { x: 1.75, y: 1.35 };
 
 export function build(ctx) {
   const { THREE, box, cyl, item, zone, mat, group, physics, part, tween, burst } = ctx;
@@ -38,12 +38,12 @@ export function build(ctx) {
   // --- back wall, built round the doorway and the panel opening ------------------------------
   const bz = -HZ + T / 2;
   const wallPiece = (x0, x1, y0, y1) => box(x1 - x0, y1 - y0, T, C.wall, (x0 + x1) / 2, (y0 + y1) / 2, bz, { solid: true });
-  wallPiece(-HX, HOLE.x0, 0, WALL);
+  wallPiece(-HX, DOOR.x0, 0, WALL);
+  wallPiece(DOOR.x0, DOOR.x1, DOOR.h, WALL);
+  wallPiece(DOOR.x1, HOLE.x0, 0, WALL);
   wallPiece(HOLE.x0, HOLE.x1, 0, HOLE.y0);
   wallPiece(HOLE.x0, HOLE.x1, HOLE.y1, WALL);
-  wallPiece(HOLE.x1, DOOR.x0, 0, WALL);
-  wallPiece(DOOR.x0, DOOR.x1, DOOR.h, WALL);
-  wallPiece(DOOR.x1, HX, 0, WALL);
+  wallPiece(HOLE.x1, HX, 0, WALL);
   box(HOLE.x1 - HOLE.x0, HOLE.y1 - HOLE.y0, 0.05, C.ink, (HOLE.x0 + HOLE.x1) / 2, (HOLE.y0 + HOLE.y1) / 2, -HZ + 0.03, flat); // dark cavity
   box(DOOR.x1 - DOOR.x0 + 0.3, 0.12, 0.08, C.steelDark, 0, DOOR.h + 0.06, BACK + 0.04, open);
   for (const x of [DOOR.x0 - 0.06, DOOR.x1 + 0.06]) box(0.12, DOOR.h, 0.08, C.steelDark, x, DOOR.h / 2, BACK + 0.04, open);
@@ -78,6 +78,11 @@ export function build(ctx) {
 
   // the screwed-on panel to the left of the doors
   const pw = HOLE.x1 - HOLE.x0, ph = HOLE.y1 - HOLE.y0, px = (HOLE.x0 + HOLE.x1) / 2, py = (HOLE.y0 + HOLE.y1) / 2;
+  // a yellow-and-black hazard frame so the service panel stands out
+  for (const [w, h, x, y] of [[pw + 0.24, 0.1, px, HOLE.y1 + 0.05], [pw + 0.24, 0.1, px, HOLE.y0 - 0.05], [0.1, ph, HOLE.x0 - 0.07, py], [0.1, ph, HOLE.x1 + 0.07, py]]) {
+    box(w, h, 0.04, C.yellow, x, y, BACK + 0.02, open);
+  }
+  for (let i = 0; i < 4; i++) box(0.12, 0.1, 0.05, C.ink, HOLE.x0 - 0.02 + i * 0.36, HOLE.y1 + 0.05, BACK + 0.025, open);
   const panelMesh = () => {
     const g = new THREE.Group();
     part(Box(pw - 0.04, ph - 0.04, 0.1), C.wallDark, 0, 0, 0, g);
